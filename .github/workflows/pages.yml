@@ -1,0 +1,37 @@
+name: Publish verified Restwert build
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Download exact release artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release download v1.0.0 --repo "$GITHUB_REPOSITORY" --pattern 'Restwert-Spiel-v1.0.zip'
+          echo '8f33d4e603d7ba2d07be9b5f46da9a0e0ee07c1bf539ed5431247ee4832d09a3  Restwert-Spiel-v1.0.zip' | sha256sum -c -
+          mkdir _site
+          unzip -q Restwert-Spiel-v1.0.zip -d _site
+          test -f _site/index.html
+          test -d _site/assets
+          touch _site/.nojekyll
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
+        with:
+          path: _site
+      - name: Deploy Pages
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e
+        id: deployment

@@ -21,12 +21,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh release download v1.0.0 --repo "$GITHUB_REPOSITORY" --pattern 'Restwert-Spiel-v1.0.zip'
-          echo '8f33d4e603d7ba2d07be9b5f46da9a0e0ee07c1bf539ed5431247ee4832d09a3  Restwert-Spiel-v1.0.zip' | sha256sum -c -
+          gh release download v2.0.0 --repo "$GITHUB_REPOSITORY" --pattern 'Restwert-Freie-Fahrt-v2.0.0.zip'
+          echo '7a2bcf3db7d0ac13569fb8d1bdb4fb20b1ff289254560b20e408b0077b726b42  Restwert-Freie-Fahrt-v2.0.0.zip' | sha256sum -c -
           mkdir _site
-          unzip -q Restwert-Spiel-v1.0.zip -d _site
+          unzip -q Restwert-Freie-Fahrt-v2.0.0.zip -d _site
           test -f _site/index.html
-          test -d _site/assets
+          echo '6304fe643cc33cebdd77cb71147664123165602abc74bfa0beb3f2512ea3f868  _site/index.html' | sha256sum -c -
+          test -f _site/LIZENZ-Schrift.txt
+          test -f _site/CREDITS.md
           touch _site/.nojekyll
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
